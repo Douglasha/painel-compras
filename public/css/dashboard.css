@@ -1,0 +1,115 @@
+.compras-dashboard .page-header {
+  margin-bottom: 0;
+  flex: 0 0 auto;
+}
+
+.compras-dashboard .row-cards > .col-xl {
+  min-width: 12rem;
+}
+
+.compras-dashboard > .card:not(.compras-grid-card),
+.compras-dashboard > .row-cards,
+.compras-dashboard > .alert {
+  flex: 0 0 auto;
+}
+
+.compras-dashboard .compras-grid-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 18rem;
+  overflow: hidden;
+}
+
+.compras-dashboard .compras-grid-card > .card-header {
+  flex: 0 0 auto;
+}
+
+.compras-dashboard .compras-grid-scroll {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+
+.compras-dashboard #compras-table {
+  width: max-content;
+  min-width: 100%;
+  margin-bottom: 0;
+}
+
+.compras-dashboard .table th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--tblr-card-bg, #fff);
+  box-shadow: inset 0 -1px var(--tblr-border-color, #dce1e7);
+  white-space: nowrap;
+  font-size: .72rem;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.compras-dashboard .table td {
+  vertical-align: middle;
+}
+
+.compras-dashboard #compras-table th:first-child,
+.compras-dashboard #compras-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 17rem;
+  background: var(--tblr-card-bg, #fff);
+  box-shadow: inset -1px 0 var(--tblr-border-color, #dce1e7);
+}
+
+.compras-dashboard #compras-table th:first-child {
+  z-index: 4;
+}
+
+.compras-dashboard #compras-table tbody tr:hover td:first-child {
+  background: var(--tblr-bg-surface-secondary, #f6f8fb);
+}
+
+.compras-dashboard .compras-ticket-name {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) and (min-height: 900px) {
+  .compras-dashboard {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 9rem);
+    overflow: hidden;
+    padding-bottom: .75rem;
+  }
+}
+
+@media (max-width: 767.98px), (max-height: 899px) {
+  .compras-dashboard .compras-grid-scroll {
+    max-height: 65vh;
+  }
+}
+
+@media print {
+  .compras-dashboard {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .compras-dashboard .card {
+    break-inside: avoid;
+  }
+
+  .compras-dashboard .compras-grid-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+}

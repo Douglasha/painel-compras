@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <name>Painel de Compras</name>
+  <key>compras</key>
+  <state>stable</state>
+  <description>
+    <short>Dashboard nativo dos chamados e dados complementares de compras.</short>
+    <long>Substitui a tela e a consulta intermediadas pela intranet, com indicadores, filtros e exportação no GLPI.</long>
+  </description>
+  <homepage></homepage>
+  <authors><author>Moisés</author></authors>
+  <versions>
+    <version>
+      <num>1.1.2</num>
+      <compatibility>&gt;=11.0.0 &lt;12.0.0</compatibility>
+    </version>
+  </versions>
+  <langs><lang>pt_BR</lang></langs>
+  <license>GPLv3+</license>
+</root>
