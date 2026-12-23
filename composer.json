@@ -1,8 +1,14 @@
 {
-  "name": "moises/compras",
-  "description": "API nativa de consulta de chamados de compras para GLPI 11",
+  "name": "unimed/compras",
+  "description": "Painel e API nativa de consulta de chamados de compras para GLPI",
   "type": "glpi-plugin",
   "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/Douglasha/painel-compras",
+  "support": {
+    "issues": "https://github.com/Douglasha/painel-compras/issues",
+    "source": "https://github.com/Douglasha/painel-compras",
+    "docs": "https://github.com/Douglasha/painel-compras/blob/main/README.md"
+  },
   "authors": [
     {
       "name": "Moisés Contes",
@@ -10,6 +16,7 @@
     },
     {
       "name": "Douglas Amaral",
+      "email": "douglas.henriqueamaral@gmail.com",
       "role": "Contribuinte"
     }
   ],

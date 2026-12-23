@@ -22,7 +22,17 @@ O painel oferece:
 
 ## Instalação
 
-Copie a pasta `compras` para `plugins/` do GLPI e instale/ative **Painel de Compras** em **Configurar > Plugins**. Depois, revise a nova permissão na aba **Painel de Compras** dos perfis. Na instalação inicial, perfis que já podem ler chamados recebem acesso ao painel. O plugin não cria nem altera tabelas de negócio.
+> **Importante:** no GLPI, a pasta do plugin dentro de `plugins/` **precisa se chamar exatamente `compras`** (`plugins/compras`), acompanhando a chave `<key>compras</key>` de `compras.xml` e as funções `plugin_*_compras()` em `setup.php`. Ao clonar do GitHub, informe o diretório de destino `compras`:
+>
+> ```bash
+> git clone https://github.com/Douglasha/painel-compras.git compras
+> ```
+
+1. Copie a pasta **`compras`** para o diretório `plugins/` do GLPI (`plugins/compras`).
+2. Acesse o GLPI como **Super-Admin** e vá em **Configurar > Plugins**.
+3. Instale/ative (ou atualize) **Painel de Compras**.
+4. Revise a permissão na aba **Painel de Compras** em **Administração > Perfis**. Na instalação inicial, perfis que já podem ler chamados e o perfil ativo recebem acesso ao painel. O plugin não cria nem altera tabelas de negócio.
+5. Acesse **Aplicações Unimed > Painel de Compras** (quando `unimedhub` estiver ativo) ou **Ferramentas > Painel de Compras**.
 
 ## Endpoint
 

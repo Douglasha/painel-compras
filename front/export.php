@@ -3,9 +3,12 @@
 include '../../../inc/includes.php';
 
 use GlpiPlugin\Compras\Dashboard;
-use GlpiPlugin\Compras\Profile;
+use GlpiPlugin\Compras\Rights;
 
-Session::checkRight(Profile::RIGHT_DASHBOARD, READ);
+Session::checkLoginUser();
+if (!Rights::canView()) {
+    Html::displayErrorAndDie('Você precisa de permissão para exportar os dados do Painel de Compras.');
+}
 
 try {
     $tickets = Dashboard::query($_GET);

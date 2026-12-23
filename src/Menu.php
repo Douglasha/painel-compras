@@ -3,11 +3,10 @@
 namespace GlpiPlugin\Compras;
 
 use CommonGLPI;
-use Session;
 
 final class Menu extends CommonGLPI
 {
-    public static $rightname = Profile::RIGHT_DASHBOARD;
+    public static $rightname = Rights::RIGHT_NAME;
 
     public static function getTypeName($nb = 0): string
     {
@@ -16,7 +15,7 @@ final class Menu extends CommonGLPI
 
     public static function canView(): bool
     {
-        return Session::haveRight(self::$rightname, READ);
+        return Rights::canView();
     }
 
     public static function getMenuContent(): array|false
@@ -26,14 +25,14 @@ final class Menu extends CommonGLPI
         }
 
         return [
-            'title' => self::getTypeName(),
-            'page' => '/plugins/compras/front/dashboard.php',
-            'icon' => 'ti ti-shopping-cart',
+            'title'   => self::getTypeName(),
+            'page'    => '/plugins/compras/front/dashboard.php',
+            'icon'    => 'ti ti-shopping-cart',
             'options' => [
                 'dashboard' => [
                     'title' => 'Visão geral',
-                    'page' => '/plugins/compras/front/dashboard.php',
-                    'icon' => 'ti ti-layout-dashboard',
+                    'page'  => '/plugins/compras/front/dashboard.php',
+                    'icon'  => 'ti ti-layout-dashboard',
                 ],
             ],
         ];

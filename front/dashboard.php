@@ -6,12 +6,21 @@ use GlpiPlugin\Compras\ApiException;
 use GlpiPlugin\Compras\Dashboard;
 use GlpiPlugin\Compras\DestinationUnitParser;
 use GlpiPlugin\Compras\Menu;
-use GlpiPlugin\Compras\Profile;
+use GlpiPlugin\Compras\Rights;
 
-Session::checkRight(Profile::RIGHT_DASHBOARD, READ);
+Session::checkLoginUser();
+if (!Rights::canView()) {
+    Html::displayErrorAndDie('Você precisa de permissão para visualizar o Painel de Compras.');
+}
 
 $usesHub = Plugin::isPluginActive('unimedhub');
-Html::header('Painel de Compras', $_SERVER['PHP_SELF'], $usesHub ? 'unimedapps' : 'plugins', Menu::class);
+Html::header(
+    'Painel de Compras',
+    $_SERVER['PHP_SELF'],
+    $usesHub ? 'unimedapps' : 'tools',
+    $usesHub ? 'GlpiPlugin\\Unimedhub\\Menu' : Menu::class,
+    $usesHub ? 'compras' : ''
+);
 
 $e = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $currency = static fn(mixed $value): string => 'R$ ' . number_format((float) $value, 2, ',', '.');

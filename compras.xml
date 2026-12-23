@@ -5,14 +5,21 @@
   <state>stable</state>
   <description>
     <short>Dashboard nativo dos chamados e dados complementares de compras.</short>
-    <long>Substitui a tela e a consulta intermediadas pela intranet, com indicadores, filtros e exportação no GLPI.</long>
+    <long>Substitui a tela e a consulta intermediadas pela intranet, com indicadores, filtros por unidade de destino, local, fornecedor e exportação CSV no GLPI.</long>
   </description>
-  <homepage></homepage>
+  <homepage>https://github.com/Douglasha/painel-compras</homepage>
+  <download>https://github.com/Douglasha/painel-compras/releases</download>
+  <issues>https://github.com/Douglasha/painel-compras/issues</issues>
+  <readme>https://github.com/Douglasha/painel-compras/blob/main/README.md</readme>
   <authors>
     <author>Moisés Contes</author>
     <author>Douglas Amaral</author>
   </authors>
   <versions>
+    <version>
+      <num>1.2.1</num>
+      <compatibility>&gt;=10.0.0 &lt;12.0.0</compatibility>
+    </version>
     <version>
       <num>1.2.0</num>
       <compatibility>&gt;=11.0.0 &lt;12.0.0</compatibility>

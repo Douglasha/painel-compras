@@ -1,13 +1,15 @@
 <?php
 
+use GlpiPlugin\Compras\Profile as ComprasProfile;
+
 function plugin_compras_install(): bool
 {
-    \GlpiPlugin\Compras\Profile::install();
+    ComprasProfile::installRights();
     return true;
 }
 
 function plugin_compras_uninstall(): bool
 {
-    \GlpiPlugin\Compras\Profile::uninstall();
+    ComprasProfile::uninstallRights();
     return true;
 }

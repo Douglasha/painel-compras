@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 - 2026-12-23
+
+- padroniza o bootstrap, permissões, perfil e integração com o **Unimed Hub** no mesmo modelo dos plugins `tecmonitor` e `smartfilters`;
+- adiciona classe `Rights` (acesso automático para Super-Admin), hook `change_profile` (`Profile::initProfile`) e template Twig `templates/profile.html.twig`;
+- corrige registro de menu `menu_toadd` e cabeçalho `Html::header` no `unimedhub`;
+- amplia metadados em `setup.php`, `compras.xml` e `composer.json` com URL do repositório GitHub e compatibilidade GLPI `>=10.0.0 <12.0.0`.
+
 ## 1.2.0 - 2026-12-23
 
 - adiciona filtro e coluna **Unidade de destino** no painel, na API e na exportação CSV, lidos da abertura do chamado pelo formulário de compras (`Unimed`, `Hospital`, `NAS Passos`, `NAS Piumhi`, `Laboratório`, `Fisioterapia`);
