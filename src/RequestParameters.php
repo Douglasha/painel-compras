@@ -12,7 +12,8 @@ final class RequestParameters
         public readonly ?string $dataAprovacaoFim,
         public readonly ?string $local = null,
         public readonly ?string $fornecedor = null,
-        public readonly ?string $status = null
+        public readonly ?string $status = null,
+        public readonly ?string $unidadeDestino = null
     ) {
     }
 
@@ -26,6 +27,7 @@ final class RequestParameters
         $local = self::optionalString($query, 'local') ?? self::optionalString($query, 'local_de_uso');
         $fornecedor = self::optionalString($query, 'fornecedor');
         $status = self::optionalString($query, 'status');
+        $unidadeDestino = self::optionalString($query, 'unidade_destino') ?? self::optionalString($query, 'unidade');
 
         $dataInicio = self::dateTime($inicioRaw, false);
         if ($inicioRaw !== null && $dataInicio === null) {
@@ -69,7 +71,17 @@ final class RequestParameters
             $competencia = null;
         }
 
-        return new self($competencia, $dataInicio, $dataFim, $aprovacaoInicio, $aprovacaoFim, $local, $fornecedor, $status);
+        return new self(
+            $competencia,
+            $dataInicio,
+            $dataFim,
+            $aprovacaoInicio,
+            $aprovacaoFim,
+            $local,
+            $fornecedor,
+            $status,
+            $unidadeDestino
+        );
     }
 
     private static function optionalString(array $query, string $key): ?string

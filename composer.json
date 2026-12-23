@@ -3,6 +3,16 @@
   "description": "API nativa de consulta de chamados de compras para GLPI 11",
   "type": "glpi-plugin",
   "license": "GPL-3.0-or-later",
+  "authors": [
+    {
+      "name": "Moisés Contes",
+      "role": "Autor"
+    },
+    {
+      "name": "Douglas Amaral",
+      "role": "Contribuinte"
+    }
+  ],
   "require": {
     "php": ">=8.2"
   },

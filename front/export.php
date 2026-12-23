@@ -34,7 +34,7 @@ $writeRow = static function (array $row) use ($output, $safeCell): void {
     fputcsv($output, array_map($safeCell, $row), ';', '"', '');
 };
 $writeRow([
-    'Chamado', 'Título', 'Abertura', 'Status', 'Item', 'Tipo', 'Local de uso',
+    'Chamado', 'Título', 'Abertura', 'Status', 'Item', 'Tipo', 'Unidade de destino', 'Local de uso',
     'Fornecedor', 'Data da compra', 'Data da aprovação', 'Forma de pagamento',
     'Valor inicial', 'Valor negociado', 'Economia', 'Aprovado', 'Aprovado por',
     'Nota fiscal', 'Envio financeiro', 'Entregue', 'Avaliação aquisição/recebimento',
@@ -45,7 +45,7 @@ foreach ($tickets as $ticket) {
     $value = static fn(array $keys, mixed $default = ''): mixed => Dashboard::purchaseValue($ticket, $keys, $default);
     $writeRow([
         $ticket['id'], $ticket['name'], $ticket['date_creation'], $ticket['status_name'] ?? '',
-        $value(['itenfield']), $value(['tipo_descricao']), $value(['local_de_uso_descricao', 'setordeusofield', 'location_name']),
+        $value(['itenfield']), $value(['tipo_descricao']), Dashboard::destinationUnitLabel($ticket), $value(['local_de_uso_descricao', 'setordeusofield', 'location_name']),
         $value(['fornecedor_descricao', 'fornecedorfield', 'fornecedoresfield', 'fornecedor', 'fornecedores', 'nomefornecedorfield']), $value(['datadacomprafield']), $value(['dataaprovaofield']),
         $value(['formadepgtofield']), Dashboard::money($value(['valorinicialfield'])),
         Dashboard::money($value(['valornegociadofield'])), (float) $value(['descontorecebidofield'], 0),

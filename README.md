@@ -9,10 +9,10 @@ Após ativar o plugin e conceder a permissão **Visualizar o painel e exportar o
 O painel oferece:
 
 - indicadores de solicitações, valores inicial e negociado, economia e aprovações;
-- filtros por competência, intervalo de abertura, intervalo de aprovação, status e fornecedor;
+- filtros por competência, intervalo de abertura, intervalo de aprovação, status, unidade de destino (formulário de abertura), local (aba Informações da compra) e fornecedor;
 - busca rápida nos resultados;
-- tabela detalhada com acesso direto ao chamado;
-- exportação CSV compatível com Excel, preservando os filtros aplicados.
+- tabela detalhada com acesso direto ao chamado e exibição das unidades de destino;
+- exportação CSV compatível com Excel, preservando os filtros aplicados (incluindo a coluna **Unidade de destino**).
 
 ## Requisitos
 
@@ -45,7 +45,8 @@ Também são aceitos `Authorization: Bearer TOKEN` e o cabeçalho alternativo `A
 - `competencia`: trecho pesquisado na data de abertura, normalmente `AAAA-MM` (opcional);
 - `data_inicio` e `data_fim`: intervalo de abertura (opcional);
 - `data_aprovacao_inicio` e `data_aprovacao_fim`: intervalo de aprovação (opcional);
-- `local`: trecho para filtragem por local de uso (ex.: `sede`, `hospital`, `núcleos`) (opcional);
+- `unidade_destino` (ou `unidade`): filtra pela unidade de destino informada na abertura do formulário (`Unimed`, `Hospital`, `NAS Passos`, `NAS Piumhi`, `Laboratório`, `Fisioterapia`). Para entregas em uma unidade lê `Local de Uso > Unidade de Destino` (mapeando `Matriz` para `Unimed`); para entregas em várias unidades considera todas as unidades com `Qtd. <Unidade> >= 1` (opcional);
+- `local`: trecho para filtragem por local de uso da aba *Informações da compra* (ex.: `sede`, `hospital`, `núcleos`) (opcional);
 - `fornecedor`: nome ou trecho do fornecedor (opcional);
 - `status`: código numérico do status do chamado (1 a 6) (opcional).
 
@@ -62,6 +63,12 @@ Resposta de sucesso:
       "status": 2,
       "status_name": "Processando (Atribuído)",
       "date_creation": "2026-08-10 09:00:00",
+      "unidade_destino": "Unimed (2), Hospital (1)",
+      "unidades_destino": ["Unimed", "Hospital"],
+      "unidades_destino_quantidades": {
+        "Unimed": 2,
+        "Hospital": 1
+      },
       "informacoesCompra": {}
     }
   ]
@@ -69,3 +76,8 @@ Resposta de sucesso:
 ```
 
 Somente chamados visíveis ao usuário autenticado são retornados. A consulta está limitada aos 5.000 registros mais recentes, como na integração anterior.
+
+## Autoria e contribuições
+
+- **Autor original:** Moisés Contes
+- **Contribuinte:** Douglas Amaral

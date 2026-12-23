@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-23
+
+- adiciona filtro e coluna **Unidade de destino** no painel, na API e na exportação CSV, lidos da abertura do chamado pelo formulário de compras (`Unimed`, `Hospital`, `NAS Passos`, `NAS Piumhi`, `Laboratório`, `Fisioterapia`);
+- mapeia automaticamente `Matriz` (além de `Unimed` e `Sede`) para a unidade `Unimed`;
+- suporta solicitações com entrega em múltiplas unidades, considerando todas as unidades com quantidade informada maior ou igual a 1 (`Qtd. <Unidade> >= 1`) e exibindo as quantidades por unidade;
+- adiciona leitura complementar das respostas nativas de formulários do GLPI 11 (`glpi_forms_answerssets`) quando a descrição do chamado não contiver o resumo;
+- inicializa o versionamento Git do projeto e registra contribuição de Douglas Amaral mantendo Moisés Contes como autor original.
+
 ## 1.1.2 - 2026-08-19
 
 - grade dimensionada para ocupar a altura disponível da tela;

@@ -3,7 +3,7 @@
 use GlpiPlugin\Compras\Menu;
 use GlpiPlugin\Compras\Profile as ComprasProfile;
 
-define('PLUGIN_COMPRAS_VERSION', '1.1.2');
+define('PLUGIN_COMPRAS_VERSION', '1.2.0');
 define('PLUGIN_COMPRAS_MIN_GLPI_VERSION', '11.0.0');
 define('PLUGIN_COMPRAS_MAX_GLPI_VERSION', '12.0.0');
 
@@ -38,7 +38,7 @@ function plugin_version_compras(): array
     return [
         'name'         => 'Painel de Compras',
         'version'      => PLUGIN_COMPRAS_VERSION,
-        'author'       => 'Moisés',
+        'author'       => 'Moisés Contes (contribuição: Douglas Amaral)',
         'license'      => 'GPLv3+',
         'homepage'     => '',
         'requirements' => [

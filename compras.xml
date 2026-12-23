@@ -8,8 +8,15 @@
     <long>Substitui a tela e a consulta intermediadas pela intranet, com indicadores, filtros e exportação no GLPI.</long>
   </description>
   <homepage></homepage>
-  <authors><author>Moisés</author></authors>
+  <authors>
+    <author>Moisés Contes</author>
+    <author>Douglas Amaral</author>
+  </authors>
   <versions>
+    <version>
+      <num>1.2.0</num>
+      <compatibility>&gt;=11.0.0 &lt;12.0.0</compatibility>
+    </version>
     <version>
       <num>1.1.2</num>
       <compatibility>&gt;=11.0.0 &lt;12.0.0</compatibility>

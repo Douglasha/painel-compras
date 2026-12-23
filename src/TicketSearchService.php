@@ -96,7 +96,7 @@ final class TicketSearchService
         }
 
         $rows = $this->db->request([
-            'SELECT' => ['id', 'name', 'status', 'date', 'entities_id'],
+            'SELECT' => ['id', 'name', 'content', 'status', 'date', 'entities_id'],
             'FROM' => 'glpi_tickets',
             'WHERE' => $where,
             'ORDER' => ['date DESC'],
@@ -104,18 +104,24 @@ final class TicketSearchService
         ]);
 
         $tickets = [];
+        $ticketContents = [];
         $ticketModel = new Ticket();
         foreach ($rows as $row) {
             if (!$ticketModel->getFromDB((int) $row['id']) || !$ticketModel->canViewItem()) {
                 continue;
             }
-            $tickets[(int) $row['id']] = [
-                'id' => (int) $row['id'],
+            $ticketId = (int) $row['id'];
+            $ticketContents[$ticketId] = (string) ($row['content'] ?? '');
+            $tickets[$ticketId] = [
+                'id' => $ticketId,
                 'name' => (string) $row['name'],
                 'status' => (int) $row['status'],
                 'status_name' => self::STATUS_NAMES[(int) $row['status']] ?? null,
                 'date_creation' => (string) $row['date'],
                 'locations_id' => (int) ($ticketModel->fields['locations_id'] ?? 0),
+                'unidade_destino' => null,
+                'unidades_destino' => [],
+                'unidades_destino_quantidades' => [],
                 'informacoesCompra' => null,
             ];
         }
@@ -123,6 +129,15 @@ final class TicketSearchService
         $this->addPurchaseInformation($tickets);
         $this->addNativeSuppliers($tickets);
         $this->addNativeLocations($tickets);
+        $this->addDestinationUnits($tickets, $ticketContents);
+
+        if ($parameters->unidadeDestino !== null && $parameters->unidadeDestino !== '') {
+            $unitFilter = $parameters->unidadeDestino;
+            $tickets = array_filter($tickets, static function (array $ticket) use ($unitFilter): bool {
+                $units = is_array($ticket['unidades_destino'] ?? null) ? $ticket['unidades_destino'] : [];
+                return DestinationUnitParser::matchesFilter($units, $unitFilter);
+            });
+        }
 
         if ($parameters->local !== null && $parameters->local !== '') {
             $needle = Dashboard::normalize($parameters->local);
@@ -358,6 +373,188 @@ final class TicketSearchService
             $purchase['descontorecebidofield'] = $this->money($purchase['valorinicialfield'] ?? null)
                 - $this->money($purchase['valornegociadofield'] ?? null);
             $tickets[$ticketId]['informacoesCompra'] = $purchase;
+        }
+    }
+
+    /**
+     * Popula as unidades de destino informadas na abertura do chamado pelo formulário de compras.
+     *
+     * @param array<int, array<string, mixed>> $tickets
+     * @param array<int, string> $ticketContents
+     */
+    private function addDestinationUnits(array &$tickets, array $ticketContents): void
+    {
+        if ($tickets === []) {
+            return;
+        }
+
+        $unresolvedIds = [];
+        foreach ($tickets as $ticketId => &$ticket) {
+            $parsed = DestinationUnitParser::parseFromContent($ticketContents[$ticketId] ?? '');
+            if ($parsed['units'] !== []) {
+                $ticket['unidade_destino'] = $parsed['label'];
+                $ticket['unidades_destino'] = $parsed['units'];
+                $ticket['unidades_destino_quantidades'] = $parsed['quantities'];
+            } else {
+                $unresolvedIds[] = (int) $ticketId;
+            }
+        }
+        unset($ticket);
+
+        if ($unresolvedIds === []) {
+            return;
+        }
+
+        $this->addDestinationUnitsFromFormAnswers($tickets, $unresolvedIds);
+    }
+
+    /**
+     * Complementa a leitura via tabela nativa de respostas de formulários do GLPI 11, quando existir.
+     *
+     * @param array<int, array<string, mixed>> $tickets
+     * @param list<int> $ticketIds
+     */
+    private function addDestinationUnitsFromFormAnswers(array &$tickets, array $ticketIds): void
+    {
+        if ($ticketIds === [] || !$this->db->tableExists('glpi_forms_answerssets')) {
+            return;
+        }
+
+        try {
+            $ticketToAnswerSet = [];
+
+            if (
+                $this->db->tableExists('glpi_forms_destinations_answerssets_formdestinationitems')
+                && $this->db->fieldExists('glpi_forms_destinations_answerssets_formdestinationitems', 'forms_answerssets_id')
+            ) {
+                $rows = $this->db->request([
+                    'SELECT' => ['items_id', 'forms_answerssets_id'],
+                    'FROM' => 'glpi_forms_destinations_answerssets_formdestinationitems',
+                    'WHERE' => [
+                        'itemtype' => 'Ticket',
+                        'items_id' => $ticketIds,
+                    ],
+                ]);
+                foreach ($rows as $row) {
+                    $tId = (int) ($row['items_id'] ?? 0);
+                    $asId = (int) ($row['forms_answerssets_id'] ?? 0);
+                    if ($tId > 0 && $asId > 0 && !isset($ticketToAnswerSet[$tId])) {
+                        $ticketToAnswerSet[$tId] = $asId;
+                    }
+                }
+            }
+
+            $remainingIds = array_values(array_diff($ticketIds, array_keys($ticketToAnswerSet)));
+            if ($remainingIds !== [] && $this->db->tableExists('glpi_items_tickets')) {
+                $rows = $this->db->request([
+                    'SELECT' => ['tickets_id', 'items_id'],
+                    'FROM' => 'glpi_items_tickets',
+                    'WHERE' => [
+                        'itemtype' => 'Glpi\\Form\\AnswersSet',
+                        'tickets_id' => $remainingIds,
+                    ],
+                ]);
+                foreach ($rows as $row) {
+                    $tId = (int) ($row['tickets_id'] ?? 0);
+                    $asId = (int) ($row['items_id'] ?? 0);
+                    if ($tId > 0 && $asId > 0 && !isset($ticketToAnswerSet[$tId])) {
+                        $ticketToAnswerSet[$tId] = $asId;
+                    }
+                }
+            }
+
+            if ($ticketToAnswerSet === []) {
+                return;
+            }
+
+            $answerSetIds = array_values(array_unique(array_values($ticketToAnswerSet)));
+            $decodedByAnswerSet = [];
+            $questionIds = [];
+
+            foreach ($this->db->request([
+                'SELECT' => ['id', 'answers'],
+                'FROM' => 'glpi_forms_answerssets',
+                'WHERE' => ['id' => $answerSetIds],
+            ]) as $row) {
+                $asId = (int) ($row['id'] ?? 0);
+                $decoded = json_decode((string) ($row['answers'] ?? ''), true);
+                if ($asId <= 0 || !is_array($decoded)) {
+                    continue;
+                }
+                $decodedByAnswerSet[$asId] = $decoded;
+                foreach ($decoded as $entry) {
+                    if (is_array($entry) && isset($entry['question_id']) && is_numeric($entry['question_id'])) {
+                        $qId = (int) $entry['question_id'];
+                        if ($qId > 0) {
+                            $questionIds[$qId] = $qId;
+                        }
+                    }
+                }
+            }
+
+            if ($decodedByAnswerSet === []) {
+                return;
+            }
+
+            $questionOptions = [];
+            $questionNames = [];
+            if ($questionIds !== [] && $this->db->tableExists('glpi_forms_questions')) {
+                $selectCols = ['id', 'name'];
+                $hasExtraData = $this->db->fieldExists('glpi_forms_questions', 'extra_data');
+                if ($hasExtraData) {
+                    $selectCols[] = 'extra_data';
+                }
+                foreach ($this->db->request([
+                    'SELECT' => $selectCols,
+                    'FROM' => 'glpi_forms_questions',
+                    'WHERE' => ['id' => array_values($questionIds)],
+                ]) as $qRow) {
+                    $qId = (int) ($qRow['id'] ?? 0);
+                    if ($qId <= 0) {
+                        continue;
+                    }
+                    $questionNames[$qId] = trim((string) ($qRow['name'] ?? ''));
+                    if ($hasExtraData && !empty($qRow['extra_data'])) {
+                        $extra = json_decode((string) $qRow['extra_data'], true);
+                        if (is_array($extra) && isset($extra['options']) && is_array($extra['options'])) {
+                            $opts = [];
+                            foreach ($extra['options'] as $optKey => $optVal) {
+                                if (is_scalar($optVal)) {
+                                    $opts[(string) $optKey] = (string) $optVal;
+                                }
+                            }
+                            if ($opts !== []) {
+                                $questionOptions[$qId] = $opts;
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach ($ticketToAnswerSet as $tId => $asId) {
+                if (!isset($tickets[$tId], $decodedByAnswerSet[$asId])) {
+                    continue;
+                }
+                $entries = $decodedByAnswerSet[$asId];
+                foreach ($entries as &$entry) {
+                    if (is_array($entry)) {
+                        $qId = (int) ($entry['question_id'] ?? 0);
+                        if (empty($entry['question_label']) && $qId > 0 && !empty($questionNames[$qId])) {
+                            $entry['question_label'] = $questionNames[$qId];
+                        }
+                    }
+                }
+                unset($entry);
+
+                $parsed = DestinationUnitParser::parseFromAnswers($entries, $questionOptions);
+                if ($parsed['units'] !== []) {
+                    $tickets[$tId]['unidade_destino'] = $parsed['label'];
+                    $tickets[$tId]['unidades_destino'] = $parsed['units'];
+                    $tickets[$tId]['unidades_destino_quantidades'] = $parsed['quantities'];
+                }
+            }
+        } catch (\Throwable) {
+            // Ignora silenciosamente caso a instalação utilize estrutura customizada de formulários.
         }
     }
 

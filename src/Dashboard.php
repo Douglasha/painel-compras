@@ -129,6 +129,27 @@ final class Dashboard
         return self::normalize($value);
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function destinationUnits(): array
+    {
+        return DestinationUnitParser::availableUnits();
+    }
+
+    public static function destinationUnitLabel(array $ticket, string $default = ''): string
+    {
+        $label = trim((string) ($ticket['unidade_destino'] ?? ''));
+        if ($label !== '') {
+            return $label;
+        }
+        $units = is_array($ticket['unidades_destino'] ?? null) ? $ticket['unidades_destino'] : [];
+        if ($units !== []) {
+            return implode(', ', $units);
+        }
+        return $default;
+    }
+
     public static function locations(array $tickets = []): array
     {
         global $DB;
